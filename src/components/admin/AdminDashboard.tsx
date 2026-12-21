@@ -3,10 +3,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import PageHeader from "@/components/PageHeader";
 import { AlertCircle, CheckCircle, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { DEFAULT_MONTHLY_CHAT_LIMIT } from "@/lib/chat/constants";
 import { DEFAULT_MONTHLY_UPLOAD_LIMIT } from "@/lib/upload/constants";
+import { useLanguage } from "@/components/LanguageProvider";
 
 type AdminUser = {
   id: string;
@@ -28,7 +30,7 @@ function StatusMessage({ status }: { status: Status }) {
   return (
     <div
       className={cn(
-        "flex items-center gap-2 rounded-lg px-3 py-2 text-sm",
+        "flex items-center gap-2 rounded-xl px-3 py-2 text-sm",
         status.type === "success"
           ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
           : "bg-destructive/10 text-destructive"
@@ -117,6 +119,7 @@ function LimitControls({
 }
 
 export default function AdminDashboard() {
+  const { t } = useLanguage();
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState<Status>(null);
@@ -128,15 +131,15 @@ export default function AdminDashboard() {
     setLoading(true);
     try {
       const res = await fetch("/api/admin/users");
-      if (!res.ok) throw new Error("Failed to load users");
+      if (!res.ok) throw new Error(t("admin.loadError"));
       const data = await res.json();
       setUsers(data.users ?? []);
     } catch {
-      setStatus({ type: "error", message: "Failed to load users." });
+      setStatus({ type: "error", message: t("admin.loadError") });
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     void loadUsers();
@@ -152,16 +155,16 @@ export default function AdminDashboard() {
         body: JSON.stringify(body),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Update failed");
+      if (!res.ok) throw new Error(data.error ?? t("admin.updateFailed"));
 
       setUsers((prev) =>
         prev.map((user) => (user.id === userId ? data.user : user))
       );
-      setStatus({ type: "success", message: "User updated." });
+      setStatus({ type: "success", message: t("admin.updated") });
     } catch (err) {
       setStatus({
         type: "error",
-        message: err instanceof Error ? err.message : "Update failed.",
+        message: err instanceof Error ? err.message : t("admin.updateFailed"),
       });
     } finally {
       setBusyUserId(null);
@@ -170,37 +173,99 @@ export default function AdminDashboard() {
 
   const formatUploadUsage = (user: AdminUser) =>
     user.uploadUnlimited
-      ? `${user.uploadUsed} / Unlimited`
+      ? `${user.uploadUsed} / ${t("admin.unlimited")}`
       : `${user.uploadUsed} / ${user.uploadLimit ?? DEFAULT_MONTHLY_UPLOAD_LIMIT}`;
 
   const formatChatUsage = (user: AdminUser) =>
     user.chatUnlimited
-      ? `${user.chatUsed} / Unlimited`
+      ? `${user.chatUsed} / ${t("admin.unlimited")}`
       : `${user.chatUsed} / ${user.chatLimit ?? DEFAULT_MONTHLY_CHAT_LIMIT}`;
 
-  if (loading) {
-    return (
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Loader2 className="w-4 h-4 animate-spin" />
-        Loading users…
-      </div>
-    );
-  }
-
   return (
-    <div className="space-y-4">
-      <StatusMessage status={status} />
+    <>
+      <PageHeader title={t("admin.title")} description={t("admin.subtitle")} />
 
-      <div className="hidden lg:block overflow-x-auto rounded-xl border border-border">
-        <table className="w-full text-sm">
-          <thead className="bg-muted/40">
-            <tr className="text-left">
-              <th className="px-4 py-3 font-medium">Email</th>
-              <th className="px-4 py-3 font-medium">Upload limits</th>
-              <th className="px-4 py-3 font-medium">Chat limits</th>
-            </tr>
-          </thead>
-          <tbody>
+      {loading ? (
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Loader2 className="w-4 h-4 animate-spin" />
+          {t("admin.loading")}
+        </div>
+      ) : (
+        <div className="space-y-4">
+          <StatusMessage status={status} />
+
+          <div className="hidden lg:block overflow-x-auto rounded-2xl bg-card shadow-raise ring-1 ring-foreground/[0.06]">
+            <table className="w-full text-sm">
+              <thead className="bg-muted/40">
+                <tr className="text-left">
+                  <th className="px-4 py-3 font-medium">{t("admin.email")}</th>
+                  <th className="px-4 py-3 font-medium">{t("admin.uploadLimits")}</th>
+                  <th className="px-4 py-3 font-medium">{t("admin.chatLimits")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {users.map((user) => {
+                  const isBusy = busyUserId === user.id;
+                  const uploadDraft =
+                    uploadDrafts[user.id] ??
+                    String(user.uploadLimit ?? DEFAULT_MONTHLY_UPLOAD_LIMIT);
+                  const chatDraft =
+                    chatDrafts[user.id] ??
+                    String(user.chatLimit ?? DEFAULT_MONTHLY_CHAT_LIMIT);
+
+                  return (
+                    <tr key={user.id} className="border-t border-foreground/[0.06] align-top">
+                      <td className="px-4 py-3">{user.email}</td>
+                      <td className="px-4 py-3">
+                        <LimitControls
+                          isBusy={isBusy}
+                          draft={uploadDraft}
+                          onDraftChange={(value) =>
+                            setUploadDrafts((prev) => ({ ...prev, [user.id]: value }))
+                          }
+                          onAction={(body) => updateUser(user.id, body)}
+                          labels={{
+                            usage: formatUploadUsage(user),
+                            setLimit: t("admin.setLimit"),
+                            resetLimit: t("admin.resetLimit"),
+                            removeLimit: t("admin.removeLimit"),
+                            resetUsage: t("admin.resetUsage"),
+                            setAction: "set_limit",
+                            resetAction: "reset_limit",
+                            removeAction: "remove_limit",
+                            resetUsageAction: "reset_usage",
+                          }}
+                        />
+                      </td>
+                      <td className="px-4 py-3">
+                        <LimitControls
+                          isBusy={isBusy}
+                          draft={chatDraft}
+                          onDraftChange={(value) =>
+                            setChatDrafts((prev) => ({ ...prev, [user.id]: value }))
+                          }
+                          onAction={(body) => updateUser(user.id, body)}
+                          labels={{
+                            usage: formatChatUsage(user),
+                            setLimit: t("admin.setLimit"),
+                            resetLimit: t("admin.resetLimit"),
+                            removeLimit: t("admin.removeLimit"),
+                            resetUsage: t("admin.resetUsage"),
+                            setAction: "set_chat_limit",
+                            resetAction: "reset_chat_limit",
+                            removeAction: "remove_chat_limit",
+                            resetUsageAction: "reset_chat_usage",
+                          }}
+                        />
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 lg:hidden">
             {users.map((user) => {
               const isBusy = busyUserId === user.id;
               const uploadDraft =
@@ -211,119 +276,59 @@ export default function AdminDashboard() {
                 String(user.chatLimit ?? DEFAULT_MONTHLY_CHAT_LIMIT);
 
               return (
-                <tr key={user.id} className="border-t border-border align-top">
-                  <td className="px-4 py-3">{user.email}</td>
-                  <td className="px-4 py-3">
-                    <LimitControls
-                      isBusy={isBusy}
-                      draft={uploadDraft}
-                      onDraftChange={(value) =>
-                        setUploadDrafts((prev) => ({ ...prev, [user.id]: value }))
-                      }
-                      onAction={(body) => updateUser(user.id, body)}
-                      labels={{
-                        usage: formatUploadUsage(user),
-                        setLimit: "Set limit",
-                        resetLimit: "Reset limit",
-                        removeLimit: "Remove limit",
-                        resetUsage: "Reset usage",
-                        setAction: "set_limit",
-                        resetAction: "reset_limit",
-                        removeAction: "remove_limit",
-                        resetUsageAction: "reset_usage",
-                      }}
-                    />
-                  </td>
-                  <td className="px-4 py-3">
-                    <LimitControls
-                      isBusy={isBusy}
-                      draft={chatDraft}
-                      onDraftChange={(value) =>
-                        setChatDrafts((prev) => ({ ...prev, [user.id]: value }))
-                      }
-                      onAction={(body) => updateUser(user.id, body)}
-                      labels={{
-                        usage: formatChatUsage(user),
-                        setLimit: "Set limit",
-                        resetLimit: "Reset limit",
-                        removeLimit: "Remove limit",
-                        resetUsage: "Reset usage",
-                        setAction: "set_chat_limit",
-                        resetAction: "reset_chat_limit",
-                        removeAction: "remove_chat_limit",
-                        resetUsageAction: "reset_chat_usage",
-                      }}
-                    />
-                  </td>
-                </tr>
+                <div
+                  key={user.id}
+                  className="rounded-2xl bg-card p-4 space-y-4 shadow-raise ring-1 ring-foreground/[0.06]"
+                >
+                  <p className="text-sm font-medium text-foreground">{user.email}</p>
+                  <LimitControls
+                    isBusy={isBusy}
+                    draft={uploadDraft}
+                    onDraftChange={(value) =>
+                      setUploadDrafts((prev) => ({ ...prev, [user.id]: value }))
+                    }
+                    onAction={(body) => updateUser(user.id, body)}
+                    labels={{
+                      usage: t("admin.uploadsUsage", { usage: formatUploadUsage(user) }),
+                      setLimit: t("admin.setUploadLimit"),
+                      resetLimit: t("admin.resetUploadLimit"),
+                      removeLimit: t("admin.unlimitedUploads"),
+                      resetUsage: t("admin.resetUploadUsage"),
+                      setAction: "set_limit",
+                      resetAction: "reset_limit",
+                      removeAction: "remove_limit",
+                      resetUsageAction: "reset_usage",
+                    }}
+                  />
+                  <LimitControls
+                    isBusy={isBusy}
+                    draft={chatDraft}
+                    onDraftChange={(value) =>
+                      setChatDrafts((prev) => ({ ...prev, [user.id]: value }))
+                    }
+                    onAction={(body) => updateUser(user.id, body)}
+                    labels={{
+                      usage: t("admin.chatUsage", { usage: formatChatUsage(user) }),
+                      setLimit: t("admin.setChatLimit"),
+                      resetLimit: t("admin.resetChatLimit"),
+                      removeLimit: t("admin.unlimitedChat"),
+                      resetUsage: t("admin.resetChatUsage"),
+                      setAction: "set_chat_limit",
+                      resetAction: "reset_chat_limit",
+                      removeAction: "remove_chat_limit",
+                      resetUsageAction: "reset_chat_usage",
+                    }}
+                  />
+                </div>
               );
             })}
-          </tbody>
-        </table>
-      </div>
+          </div>
 
-      <div className="grid grid-cols-1 gap-3 lg:hidden">
-        {users.map((user) => {
-          const isBusy = busyUserId === user.id;
-          const uploadDraft =
-            uploadDrafts[user.id] ??
-            String(user.uploadLimit ?? DEFAULT_MONTHLY_UPLOAD_LIMIT);
-          const chatDraft =
-            chatDrafts[user.id] ??
-            String(user.chatLimit ?? DEFAULT_MONTHLY_CHAT_LIMIT);
-
-          return (
-            <div
-              key={user.id}
-              className="rounded-xl border border-border bg-card p-4 space-y-4"
-            >
-              <p className="text-sm font-medium text-foreground">{user.email}</p>
-              <LimitControls
-                isBusy={isBusy}
-                draft={uploadDraft}
-                onDraftChange={(value) =>
-                  setUploadDrafts((prev) => ({ ...prev, [user.id]: value }))
-                }
-                onAction={(body) => updateUser(user.id, body)}
-                labels={{
-                  usage: `Uploads: ${formatUploadUsage(user)}`,
-                  setLimit: "Set upload limit",
-                  resetLimit: "Reset upload limit",
-                  removeLimit: "Unlimited uploads",
-                  resetUsage: "Reset upload usage",
-                  setAction: "set_limit",
-                  resetAction: "reset_limit",
-                  removeAction: "remove_limit",
-                  resetUsageAction: "reset_usage",
-                }}
-              />
-              <LimitControls
-                isBusy={isBusy}
-                draft={chatDraft}
-                onDraftChange={(value) =>
-                  setChatDrafts((prev) => ({ ...prev, [user.id]: value }))
-                }
-                onAction={(body) => updateUser(user.id, body)}
-                labels={{
-                  usage: `Chat: ${formatChatUsage(user)}`,
-                  setLimit: "Set chat limit",
-                  resetLimit: "Reset chat limit",
-                  removeLimit: "Unlimited chat",
-                  resetUsage: "Reset chat usage",
-                  setAction: "set_chat_limit",
-                  resetAction: "reset_chat_limit",
-                  removeAction: "remove_chat_limit",
-                  resetUsageAction: "reset_chat_usage",
-                }}
-              />
-            </div>
-          );
-        })}
-      </div>
-
-      {users.length === 0 && (
-        <p className="text-sm text-muted-foreground">No users with email addresses found.</p>
+          {users.length === 0 && (
+            <p className="text-sm text-muted-foreground">{t("admin.empty")}</p>
+          )}
+        </div>
       )}
-    </div>
+    </>
   );
 }

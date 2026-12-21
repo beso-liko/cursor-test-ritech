@@ -95,10 +95,16 @@ export default function FileUploader() {
   const [globalStatus, setGlobalStatus] = useState<"idle" | "running" | "done" | "error">("idle");
   const [globalError, setGlobalError] = useState<string | null>(null);
   const [usage, setUsage] = useState<UploadUsage | null>(null);
+  const [usageError, setUsageError] = useState(false);
 
   const refreshUsage = useCallback(async () => {
     const next = await fetchUploadUsage();
-    if (next) setUsage(next);
+    if (next) {
+      setUsage(next);
+      setUsageError(false);
+      return;
+    }
+    setUsageError(true);
   }, []);
 
   useEffect(() => {
@@ -289,7 +295,7 @@ export default function FileUploader() {
     }
 
     const results = await Promise.allSettled(
-      entries.map((entry) => uploadOne(entry, groupId, reservationId, updateEntry))
+      entries.map((entry) => uploadOne(entry, groupId, reservationId, updateEntry, t))
     );
 
     const allDocumentIds = results
@@ -377,6 +383,10 @@ export default function FileUploader() {
           );
         })}
       </ol>
+
+      {usageError && !usage && (
+        <p className="text-sm text-muted-foreground">{t("uploader.usage.error")}</p>
+      )}
 
       {usage && (
         <div className="surface px-4 py-4 sm:px-5 space-y-3">
@@ -572,7 +582,8 @@ async function uploadOne(
   entry: FileEntry,
   groupId: string | null,
   reservationId: string,
-  update: (id: string, patch: Partial<FileEntry>) => void
+  update: (id: string, patch: Partial<FileEntry>) => void,
+  t: ReturnType<typeof useLanguage>["t"]
 ): Promise<string> {
   update(entry.id, { status: "uploading", progress: 10, error: null });
 
@@ -590,7 +601,7 @@ async function uploadOne(
 
     if (!createRes.ok) {
       const err = await createRes.json().catch(() => ({}));
-      throw new Error(err.error ?? "Failed to create document record");
+      throw new Error(err.error ?? t("uploader.error.record"));
     }
 
     const { documentId, storagePath, signedUploadUrl, fileUrl } = await createRes.json();
@@ -604,7 +615,7 @@ async function uploadOne(
       body: entry.file,
     });
 
-    if (!uploadRes.ok) throw new Error("Upload failed");
+    if (!uploadRes.ok) throw new Error(t("uploader.error.upload"));
 
     update(entry.id, { progress: 50, status: "processing" });
 
@@ -629,13 +640,13 @@ async function uploadOne(
 
     if (!res.ok) {
       const err = await res.json();
-      throw new Error(err.error ?? "Processing failed");
+      throw new Error(err.error ?? t("uploader.error.process"));
     }
 
     update(entry.id, { progress: 100, status: "done" });
     return documentId;
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Upload failed";
+    const message = err instanceof Error ? err.message : t("uploader.error.upload");
     update(entry.id, { status: "error", error: message, progress: 0 });
     throw err;
   }

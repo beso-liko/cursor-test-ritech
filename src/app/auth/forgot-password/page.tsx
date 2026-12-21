@@ -2,13 +2,17 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { GraduationCap, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
+import { Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createBrowserClient } from "@/lib/supabase/client";
+import AuthPageHeader from "@/components/AuthPageHeader";
+import AuthLanguageSwitcher from "@/components/AuthLanguageSwitcher";
+import { useLanguage } from "@/components/LanguageProvider";
 
 export default function ForgotPasswordPage() {
+  const { t } = useLanguage();
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -36,49 +40,39 @@ export default function ForgotPasswordPage() {
 
       setSent(true);
     } catch {
-      setError("An unexpected error occurred. Please try again.");
+      setError(t("auth.forgot.error.unexpected"));
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4">
+    <div className="relative min-h-screen flex items-center justify-center bg-background px-4 py-6 md:px-8 md:py-8">
+      <AuthLanguageSwitcher />
       <div className="w-full max-w-sm">
-        {/* Brand */}
-        <div className="flex flex-col items-center mb-8">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary via-primary to-orange-700 shadow-lg shadow-primary/40 flex items-center justify-center mb-4">
-            <GraduationCap className="w-7 h-7 text-white" />
-          </div>
-          <h1 className="text-2xl font-extrabold text-foreground tracking-tight">
-            StudyBuddy
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Reset your password
-          </p>
-        </div>
+        <AuthPageHeader />
+        <p className="text-center text-sm text-muted-foreground -mt-4 mb-8">
+          {t("auth.forgot.subtitle")}
+        </p>
 
         {sent ? (
           <div className="flex flex-col items-center gap-4 text-center">
-            <div className="flex items-center gap-2 text-sm text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-800 rounded-lg px-4 py-3 w-full">
+            <div className="flex items-center gap-2 text-sm text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-xl px-4 py-3 w-full">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
-              <span>
-                If an account with <strong>{email}</strong> exists, a reset
-                link has been sent. Check your inbox.
-              </span>
+              <span>{t("auth.forgot.sent", { email })}</span>
             </div>
             <Link
               href="/auth/login"
               className="text-sm text-primary font-medium hover:underline mt-2"
             >
-              Back to sign in
+              {t("auth.forgot.back")}
             </Link>
           </div>
         ) : (
           <>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-1.5">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email">{t("auth.login.email")}</Label>
                 <Input
                   id="email"
                   type="email"
@@ -91,7 +85,7 @@ export default function ForgotPasswordPage() {
               </div>
 
               {error && (
-                <div className="flex items-center gap-2 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-lg px-3 py-2">
+                <div className="flex items-center gap-2 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-xl px-3 py-2">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{error}</span>
                 </div>
@@ -101,21 +95,21 @@ export default function ForgotPasswordPage() {
                 {loading ? (
                   <>
                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Sending…
+                    {t("auth.forgot.sending")}
                   </>
                 ) : (
-                  "Send reset link"
+                  t("auth.forgot.submit")
                 )}
               </Button>
             </form>
 
             <p className="text-center text-sm text-muted-foreground mt-6">
-              Remembered it?{" "}
+              {t("auth.forgot.remembered")}{" "}
               <Link
                 href="/auth/login"
                 className="text-primary font-medium hover:underline"
               >
-                Back to sign in
+                {t("auth.forgot.back")}
               </Link>
             </p>
           </>

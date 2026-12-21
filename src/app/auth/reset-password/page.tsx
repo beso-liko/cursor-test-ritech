@@ -2,14 +2,18 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { GraduationCap, Loader2, AlertCircle } from "lucide-react";
+import { Loader2, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createBrowserClient } from "@/lib/supabase/client";
+import AuthPageHeader from "@/components/AuthPageHeader";
+import AuthLanguageSwitcher from "@/components/AuthLanguageSwitcher";
+import { useLanguage } from "@/components/LanguageProvider";
 
 export default function ResetPasswordPage() {
   const router = useRouter();
+  const { t } = useLanguage();
 
   const [ready, setReady] = useState(false);
   const [sessionError, setSessionError] = useState<string | null>(null);
@@ -24,24 +28,22 @@ export default function ResetPasswordPage() {
     const supabase = createBrowserClient();
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (!session) {
-        setSessionError(
-          "Invalid or expired reset link. Please request a new one."
-        );
+        setSessionError(t("auth.reset.sessionError"));
       }
       setReady(true);
     });
-  }, []);
+  }, [t]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (password !== confirm) {
-      setError("Passwords do not match.");
+      setError(t("auth.reset.error.mismatch"));
       return;
     }
 
     if (password.length < 6) {
-      setError("Password must be at least 6 characters.");
+      setError(t("auth.reset.error.short"));
       return;
     }
 
@@ -63,26 +65,19 @@ export default function ResetPasswordPage() {
       router.push("/");
       router.refresh();
     } catch {
-      setError("An unexpected error occurred. Please try again.");
+      setError(t("auth.reset.error.unexpected"));
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4">
+    <div className="relative min-h-screen flex items-center justify-center bg-background px-4 py-6 md:px-8 md:py-8">
+      <AuthLanguageSwitcher />
       <div className="w-full max-w-sm">
-        {/* Brand */}
-        <div className="flex flex-col items-center mb-8">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary via-primary to-orange-700 shadow-lg shadow-primary/40 flex items-center justify-center mb-4">
-            <GraduationCap className="w-7 h-7 text-white" />
-          </div>
-          <h1 className="text-2xl font-extrabold text-foreground tracking-tight">
-            StudyBuddy
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Choose a new password
-          </p>
-        </div>
+        <AuthPageHeader />
+        <p className="text-center text-sm text-muted-foreground -mt-4 mb-8">
+          {t("auth.reset.subtitle")}
+        </p>
 
         {!ready ? (
           <div className="flex justify-center py-8">
@@ -90,7 +85,7 @@ export default function ResetPasswordPage() {
           </div>
         ) : sessionError ? (
           <div className="space-y-4">
-            <div className="flex items-center gap-2 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-lg px-3 py-2">
+            <div className="flex items-center gap-2 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-xl px-3 py-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{sessionError}</span>
             </div>
@@ -99,13 +94,13 @@ export default function ResetPasswordPage() {
               className="w-full"
               onClick={() => router.push("/auth/forgot-password")}
             >
-              Request a new reset link
+              {t("auth.reset.requestNew")}
             </Button>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="password">New password</Label>
+              <Label htmlFor="password">{t("auth.reset.password")}</Label>
               <Input
                 id="password"
                 type="password"
@@ -118,7 +113,7 @@ export default function ResetPasswordPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="confirm">Confirm new password</Label>
+              <Label htmlFor="confirm">{t("auth.reset.confirm")}</Label>
               <Input
                 id="confirm"
                 type="password"
@@ -131,7 +126,7 @@ export default function ResetPasswordPage() {
             </div>
 
             {error && (
-              <div className="flex items-center gap-2 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-lg px-3 py-2">
+              <div className="flex items-center gap-2 text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-xl px-3 py-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{error}</span>
               </div>
@@ -141,10 +136,10 @@ export default function ResetPasswordPage() {
               {loading ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Updating…
+                  {t("auth.reset.submitting")}
                 </>
               ) : (
-                "Update password"
+                t("auth.reset.submit")
               )}
             </Button>
           </form>

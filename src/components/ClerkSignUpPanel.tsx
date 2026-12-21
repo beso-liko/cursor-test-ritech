@@ -10,10 +10,12 @@ import {
 import { Loader2 } from "lucide-react";
 import ClerkAuthLoadError from "@/components/ClerkAuthLoadError";
 import { authClerkAppearance } from "@/lib/auth-clerk-appearance";
+import { useLanguage } from "@/components/LanguageProvider";
 
 const LOAD_TIMEOUT_MS = 8000;
 
 export default function ClerkSignUpPanel() {
+  const { t } = useLanguage();
   const [timedOut, setTimedOut] = useState(false);
 
   useEffect(() => {
@@ -29,7 +31,7 @@ export default function ClerkSignUpPanel() {
         ) : (
           <div className="flex flex-col items-center gap-3 py-12 text-muted-foreground">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
-            <p className="text-sm">Loading sign up…</p>
+            <p className="text-sm">{t("auth.loading.signUp")}</p>
           </div>
         )}
       </ClerkLoading>
