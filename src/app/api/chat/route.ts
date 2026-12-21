@@ -40,7 +40,12 @@ Only decline if the question is clearly unrelated to the uploaded study material
 (e.g. weather, sports, news, or general trivia with no connection to the document). \
 In that case, politely explain that you can only help with their uploaded study material.
 
-Use markdown formatting when it improves readability.${focusLine}${langLine}
+Format answers in Markdown so they are easy to study from. It is rendered in the chat, so:
+- Use **bold** for key terms, names, and definitions; *italics* for light emphasis.
+- Use short ### headings to split longer answers into sections; skip headings for short replies.
+- Use bullet or numbered lists for themes, steps, and comparisons; tables when comparing several items.
+- Use > blockquotes for direct quotes from the material.
+- Keep paragraphs short. Never wrap the whole answer in a code block.${focusLine}${langLine}
 
 Context from ${sourceDesc}:
 ${context}`;

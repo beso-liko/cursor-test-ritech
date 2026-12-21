@@ -9,6 +9,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/components/LanguageProvider";
 import SelectableContent from "@/components/notes/SelectableContent";
+import ChatMarkdown from "@/components/ChatMarkdown";
 
 interface ChatInterfaceProps {
   documentId?: string;
@@ -333,7 +334,11 @@ export default function ChatInterface({
                         : "bg-accent text-foreground rounded-bl-sm"
                     )}
                   >
-                    <p className="whitespace-pre-wrap">{text}</p>
+                    {msg.role === "assistant" ? (
+                      <ChatMarkdown content={text} />
+                    ) : (
+                      <p className="whitespace-pre-wrap">{text}</p>
+                    )}
                   </div>
                   {msg.role === "user" && (
                     <div className="w-7 h-7 rounded-full bg-secondary flex items-center justify-center shrink-0 mt-0.5">
