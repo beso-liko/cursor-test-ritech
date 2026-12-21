@@ -377,6 +377,53 @@ const en = {
   "account.delete.dialog.desc": "All your documents, flashcards, quizzes, and chat history will be permanently deleted. This action cannot be undone.",
   "account.delete.dialog.cancel": "Cancel",
   "account.delete.dialog.confirm": "Yes, delete my account",
+
+  // Shared
+  "common.cancel": "Cancel",
+  "common.delete": "Delete",
+  "common.deleting": "Deleting…",
+  "common.remove": "Remove",
+
+  // Shell
+  "shell.skip": "Skip to content",
+  "sidebar.theme.label": "Theme",
+  "sidebar.language.label": "Language",
+  "auth.controls.signIn": "Sign in",
+  "auth.controls.signUp": "Sign up",
+
+  // Dashboard (redesign)
+  "dashboard.stats.label": "Your study at a glance",
+  "dashboard.start.title": "Start a new study session",
+  "dashboard.start.desc":
+    "Upload notes, slides or a textbook chapter. StudyBuddy turns it into a summary, flashcards, a quiz and a chat you can question.",
+
+  // Library (redesign)
+  "card.menu.label": "Document actions",
+  "card.menu.moveTo": "Move to folder",
+  "card.menu.removeFromFolder": "Remove from folder",
+  "card.menu.delete": "Delete",
+  "folder.menu.label": "Folder actions",
+  "documents.delete.title": "Delete document?",
+  "group.removeFromFolder.title": "Remove from folder?",
+  "group.deleteFile.title": "Delete file?",
+
+  // Upload (redesign)
+  "uploader.step.choose": "Choose files",
+  "uploader.step.upload": "Upload & index",
+  "uploader.step.study": "Start studying",
+  "uploader.usage.label": "Monthly uploads",
+  "uploader.remove": "Remove file",
+  "uploader.error.group": "Failed to create document group",
+  "uploader.error.limit": "Upload limit reached.",
+
+  // Study workspace (redesign)
+  "flashcards.keyboardHint": "Space to flip · ← → to move",
+  "flashcards.prev": "Previous card",
+  "flashcards.next": "Next card",
+  "flashcards.goTo": "Go to card {n}",
+  "quiz.result.review": "Review your answers",
+  "chat.you": "You",
+  "chat.send": "Send message",
 };
 
 const sq: typeof en = {
@@ -760,6 +807,53 @@ const sq: typeof en = {
   "account.delete.dialog.desc": "Të gjitha dokumentet, kartelat e studimit, kuizet dhe historia e bisedës do të fshihen përgjithmonë. Kjo veprim nuk mund të kthehet mbrapsht.",
   "account.delete.dialog.cancel": "Anulo",
   "account.delete.dialog.confirm": "Po, fshi llogarinë time",
+
+  // Shared
+  "common.cancel": "Anulo",
+  "common.delete": "Fshi",
+  "common.deleting": "Duke fshirë…",
+  "common.remove": "Hiq",
+
+  // Shell
+  "shell.skip": "Kalo te përmbajtja",
+  "sidebar.theme.label": "Tema",
+  "sidebar.language.label": "Gjuha",
+  "auth.controls.signIn": "Hyr",
+  "auth.controls.signUp": "Regjistrohu",
+
+  // Dashboard (redesign)
+  "dashboard.stats.label": "Studimi juaj me një shikim",
+  "dashboard.start.title": "Fillo një sesion të ri studimi",
+  "dashboard.start.desc":
+    "Ngarko shënime, sllajde ose një kapitull libri. StudyBuddy i kthen në përmbledhje, kartela studimi, kuiz dhe një bisedë ku mund të bësh pyetje.",
+
+  // Library (redesign)
+  "card.menu.label": "Veprime për dokumentin",
+  "card.menu.moveTo": "Zhvendos në dosje",
+  "card.menu.removeFromFolder": "Hiq nga dosja",
+  "card.menu.delete": "Fshi",
+  "folder.menu.label": "Veprime për dosjen",
+  "documents.delete.title": "Të fshihet dokumenti?",
+  "group.removeFromFolder.title": "Të hiqet nga dosja?",
+  "group.deleteFile.title": "Të fshihet skedari?",
+
+  // Upload (redesign)
+  "uploader.step.choose": "Zgjidh skedarët",
+  "uploader.step.upload": "Ngarko & indekso",
+  "uploader.step.study": "Fillo studimin",
+  "uploader.usage.label": "Ngarkimet mujore",
+  "uploader.remove": "Hiq skedarin",
+  "uploader.error.group": "Krijimi i grupit të dokumenteve dështoi",
+  "uploader.error.limit": "Limiti i ngarkimeve u arrit.",
+
+  // Study workspace (redesign)
+  "flashcards.keyboardHint": "Hapësira për ta kthyer · ← → për të lëvizur",
+  "flashcards.prev": "Kartela e mëparshme",
+  "flashcards.next": "Kartela tjetër",
+  "flashcards.goTo": "Shko te kartela {n}",
+  "quiz.result.review": "Rishiko përgjigjet",
+  "chat.you": "Ti",
+  "chat.send": "Dërgo mesazhin",
 };
 
 export const translations: Record<Locale, typeof en> = { en, sq };

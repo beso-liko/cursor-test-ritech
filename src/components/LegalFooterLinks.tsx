@@ -6,29 +6,23 @@ import { marketingPrivacyUrl, marketingTermsUrl } from "@/lib/site-links";
 export default function LegalFooterLinks() {
   const { t } = useLanguage();
 
+  const linkClass =
+    "rounded-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline";
+
   return (
-    <div
-      className="flex flex-col items-end gap-0.5 px-4 py-4 sm:flex-row sm:items-center sm:justify-end sm:gap-1.5 lg:pointer-events-none lg:fixed lg:bottom-4 lg:right-4 lg:z-20 lg:max-w-[min(100%-1.5rem,20rem)] lg:px-0 lg:py-0"
+    <footer
+      className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-5 md:px-8 text-xs text-muted-foreground/80"
       aria-label={t("footer.legal.label")}
     >
-      <a
-        href={marketingPrivacyUrl()}
-        className="pointer-events-auto text-[10px] leading-tight text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline sm:text-xs"
-      >
-        {t("footer.legal.privacy")}
-      </a>
-      <span
-        aria-hidden
-        className="hidden text-[10px] text-muted-foreground/50 sm:inline sm:text-xs"
-      >
-        ·
-      </span>
-      <a
-        href={marketingTermsUrl()}
-        className="pointer-events-auto text-[10px] leading-tight text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline sm:text-xs"
-      >
-        {t("footer.legal.terms")}
-      </a>
-    </div>
+      <span>© {new Date().getFullYear()} {t("sidebar.brand")}</span>
+      <nav className="flex items-center gap-4">
+        <a href={marketingPrivacyUrl()} className={linkClass}>
+          {t("footer.legal.privacy")}
+        </a>
+        <a href={marketingTermsUrl()} className={linkClass}>
+          {t("footer.legal.terms")}
+        </a>
+      </nav>
+    </footer>
   );
 }
