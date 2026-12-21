@@ -383,6 +383,7 @@ const en = {
   "common.delete": "Delete",
   "common.deleting": "Deleting…",
   "common.remove": "Remove",
+  "common.back": "Back",
 
   // Shell
   "shell.skip": "Skip to content",
@@ -813,6 +814,7 @@ const sq: typeof en = {
   "common.delete": "Fshi",
   "common.deleting": "Duke fshirë…",
   "common.remove": "Hiq",
+  "common.back": "Kthehu",
 
   // Shell
   "shell.skip": "Kalo te përmbajtja",

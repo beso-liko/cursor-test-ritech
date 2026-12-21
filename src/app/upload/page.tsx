@@ -1,10 +1,11 @@
 "use client";
 
-import { ArrowLeft, Sparkles, ShieldCheck, Zap } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import AppShell from "@/components/AppShell";
 import FileUploader from "@/components/FileUploader";
+import PageHeader from "@/components/PageHeader";
 import { useLanguage } from "@/components/LanguageProvider";
 
 export default function UploadPage() {
@@ -12,17 +13,14 @@ export default function UploadPage() {
 
   const features = [
     {
-      icon: Zap,
       title: t("upload.feature.instant.title"),
       desc: t("upload.feature.instant.desc"),
     },
     {
-      icon: Sparkles,
       title: t("upload.feature.ai.title"),
       desc: t("upload.feature.ai.desc"),
     },
     {
-      icon: ShieldCheck,
       title: t("upload.feature.secure.title"),
       desc: t("upload.feature.secure.desc"),
     },
@@ -30,51 +28,51 @@ export default function UploadPage() {
 
   return (
     <AppShell>
-      <div className="px-4 py-6 md:px-8 md:py-8 max-w-3xl">
-        {/* Header */}
-        <div className="flex items-center gap-3 mb-8">
+      <div className="px-4 py-6 md:px-8 md:py-8 max-w-5xl">
+        <div className="mb-6">
           <Button
             variant="ghost"
-            size="icon"
+            size="sm"
             nativeButton={false}
             render={<Link href="/" />}
-            className="h-8 w-8"
+            className="-ml-2 text-muted-foreground"
+            aria-label={t("common.back")}
           >
             <ArrowLeft className="w-4 h-4" />
+            <span className="hidden sm:inline">{t("common.back")}</span>
           </Button>
-          <div>
-            <h1 className="text-2xl font-bold text-foreground">
-              {t("upload.title")}
-            </h1>
-            <p className="text-sm text-muted-foreground mt-0.5">
-              {t("upload.subtitle")}
-            </p>
-          </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-8">
-          {/* Uploader */}
-          <div className="md:col-span-3">
+        <PageHeader
+          title={t("upload.title")}
+          description={t("upload.subtitle")}
+        />
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+          <div className="lg:col-span-7 min-w-0">
             <FileUploader />
           </div>
 
-          {/* Feature sidebar */}
-          <div className="md:col-span-2 space-y-4">
-            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+          <section className="lg:col-span-5" aria-labelledby="upload-what-next">
+            <h2 id="upload-what-next" className="text-eyebrow text-muted-foreground mb-5">
               {t("upload.whatNext")}
-            </p>
-            {features.map(({ icon: Icon, title, desc }) => (
-              <div key={title} className="flex gap-3">
-                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-                  <Icon className="w-4 h-4 text-primary" />
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-foreground">{title}</p>
-                  <p className="text-xs text-muted-foreground">{desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
+            </h2>
+            <ol className="space-y-5">
+              {features.map((feature, i) => (
+                <li key={feature.title} className="flex gap-4">
+                  <span className="text-numeral text-sm text-primary w-6 shrink-0 pt-0.5">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <div>
+                    <p className="text-sm font-semibold text-foreground">{feature.title}</p>
+                    <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
+                      {feature.desc}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
         </div>
       </div>
     </AppShell>

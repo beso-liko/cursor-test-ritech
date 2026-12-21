@@ -4,8 +4,6 @@ import { useState, useCallback, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import {
   Upload,
-  FileText,
-  Image,
   X,
   CheckCircle,
   Loader2,
@@ -18,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@clerk/nextjs";
 import { useLanguage } from "@/components/LanguageProvider";
 import { isAtUploadCap, isUploadLimitAtCapError } from "@/lib/upload/is-at-cap";
+import { fileTypeMeta } from "@/lib/file-types";
 
 const ACCEPTED_TYPES: Record<string, string> = {
   "application/pdf": "pdf",
@@ -34,8 +33,6 @@ const EXTENSION_MAP: Record<string, string> = {
   heic: "heic",
   heif: "heif",
 };
-
-const IMAGE_TYPES = new Set(["png", "jpg", "jpeg", "heic", "heif"]);
 
 const MAX_SIZE_MB = 20;
 
@@ -80,7 +77,7 @@ async function fetchUploadUsage(): Promise<UploadUsage | null> {
 
 function LimitReachedNotice({ message }: { message: string }) {
   return (
-    <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3">
+    <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3">
       <p className="text-sm font-medium text-amber-800 dark:text-amber-300 flex items-start gap-2">
         <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
         <span>{message}</span>
@@ -264,7 +261,7 @@ export default function FileUploader() {
           })
         );
       } else {
-        setGlobalError(err.error ?? "Upload limit reached.");
+        setGlobalError(err.error ?? t("uploader.error.limit"));
       }
       setGlobalStatus("error");
       return;
@@ -283,7 +280,7 @@ export default function FileUploader() {
       });
 
       if (!groupRes.ok) {
-        setGlobalError("Failed to create document group");
+        setGlobalError(t("uploader.error.group"));
         setGlobalStatus("error");
         return;
       }
@@ -331,10 +328,72 @@ export default function FileUploader() {
         })
       : null;
 
+  const step = isDone ? 3 : isRunning ? 2 : 1;
+  const steps = [
+    t("uploader.step.choose"),
+    t("uploader.step.upload"),
+    t("uploader.step.study"),
+  ];
+
+  const usageRatio =
+    usage && !usage.unlimited && usage.limit
+      ? Math.min(100, Math.round((usage.used / usage.limit) * 100))
+      : 0;
+
   return (
-    <div className="space-y-4 max-w-xl">
+    <div className="space-y-6">
+      <ol className="grid grid-cols-3 gap-2" aria-label={t("upload.title")}>
+        {steps.map((label, i) => {
+          const n = i + 1;
+          const current = n === step;
+          const complete = n < step;
+          return (
+            <li
+              key={label}
+              className={cn(
+                "rounded-2xl px-3 py-3 ring-1",
+                current
+                  ? "bg-card ring-primary/35 shadow-raise"
+                  : "bg-transparent ring-foreground/[0.07]"
+              )}
+            >
+              <p
+                className={cn(
+                  "text-numeral text-xs",
+                  current || complete ? "text-primary" : "text-muted-foreground"
+                )}
+              >
+                {String(n).padStart(2, "0")}
+              </p>
+              <p
+                className={cn(
+                  "mt-1.5 text-xs sm:text-sm font-semibold leading-snug",
+                  current ? "text-foreground" : "text-muted-foreground"
+                )}
+              >
+                {label}
+              </p>
+            </li>
+          );
+        })}
+      </ol>
+
       {usage && (
-        <div className="rounded-xl border border-border bg-card px-4 py-3 space-y-2">
+        <div className="surface px-4 py-4 sm:px-5 space-y-3">
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="text-eyebrow text-muted-foreground">
+              {t("uploader.usage.label")}
+            </p>
+            {!usage.unlimited && usage.limit != null && (
+              <p className="text-numeral text-lg text-foreground">
+                {usage.used}
+                <span className="text-muted-foreground text-sm font-semibold">
+                  {" "}
+                  / {usage.limit}
+                </span>
+              </p>
+            )}
+          </div>
           <p className="text-sm font-medium text-foreground">
             {usage.unlimited
               ? t("uploader.usage.unlimited", { used: usage.used })
@@ -343,6 +402,9 @@ export default function FileUploader() {
                   limit: usage.limit ?? 0,
                 })}
           </p>
+          {!usage.unlimited && usage.limit != null && (
+            <Progress value={usageRatio} />
+          )}
           {!usage.unlimited && usage.resetsOn && (
             <p className="text-xs text-muted-foreground">
               {t("uploader.usage.resets", { date: usage.resetsOn })}
@@ -362,11 +424,11 @@ export default function FileUploader() {
           onDragLeave={() => setIsDragging(false)}
           onDrop={onDrop}
           className={cn(
-            "flex flex-col items-center justify-center w-full border-2 border-dashed rounded-2xl cursor-pointer transition-colors",
-            entries.length > 0 ? "h-24" : "h-48",
+            "flex flex-col items-center justify-center w-full border-2 border-dashed rounded-3xl cursor-pointer transition-colors",
+            entries.length > 0 ? "h-24" : "min-h-52 py-10",
             isDragging
               ? "border-primary bg-primary/5"
-              : "border-border hover:border-primary/50 hover:bg-accent/30"
+              : "border-foreground/15 hover:border-primary/50 hover:bg-primary/[0.04]"
           )}
         >
           {entries.length > 0 ? (
@@ -376,12 +438,14 @@ export default function FileUploader() {
             </div>
           ) : (
             <>
-              <Upload className="w-8 h-8 text-muted-foreground mb-3" />
-              <p className="text-sm font-medium text-foreground">
+              <span className="mb-4 flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                <Upload className="w-5 h-5" />
+              </span>
+              <p className="text-sm font-semibold text-foreground">
                 {t("uploader.drop")}{" "}
                 <span className="text-primary">{t("uploader.browse")}</span>
               </p>
-              <p className="text-xs text-muted-foreground mt-1 text-center px-6">
+              <p className="text-xs text-muted-foreground mt-1.5 text-center px-6">
                 {t("uploader.formats", { max: MAX_SIZE_MB })}
               </p>
             </>
@@ -410,14 +474,19 @@ export default function FileUploader() {
       )}
 
       {globalError && !atLimit && (
-        <p className="text-xs text-destructive flex items-center gap-1.5">
+        <p className="text-sm text-destructive flex items-center gap-1.5">
           <AlertCircle className="w-3.5 h-3.5 shrink-0" /> {globalError}
         </p>
       )}
 
       {allIdle && (
-        <Button className="w-full" onClick={handleUpload} disabled={atLimit || !isLoaded || !isSignedIn}>
-          <Upload className="w-4 h-4 mr-2" />
+        <Button
+          className="w-full"
+          size="lg"
+          onClick={handleUpload}
+          disabled={atLimit || !isLoaded || !isSignedIn}
+        >
+          <Upload className="w-4 h-4" />
           {entries.length === 1
             ? t("uploader.button.upload")
             : t("uploader.button.uploadAll", { n: entries.length })}
@@ -441,32 +510,35 @@ function FileRow({
   onRemove?: () => void;
 }) {
   const { t } = useLanguage();
-  const isImage = IMAGE_TYPES.has(entry.fileType);
+  const meta = fileTypeMeta(entry.fileType);
+  const Icon = meta.icon;
 
   return (
-    <div className="border rounded-xl p-3 bg-card space-y-2">
+    <div className="rounded-2xl bg-card px-3.5 py-3 ring-1 ring-foreground/[0.07] space-y-2">
       <div className="flex items-center gap-3">
-        <div className="p-2 rounded-lg bg-primary/10 shrink-0">
-          {isImage ? (
-            <Image className="w-4 h-4 text-primary" />
-          ) : (
-            <FileText className="w-4 h-4 text-primary" />
-          )}
+        <div className={cn("size-10 rounded-xl shrink-0 flex items-center justify-center", meta.tile)}>
+          <Icon className="size-[1.125rem]" strokeWidth={1.75} />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium truncate">{entry.file.name}</p>
+          <p className="text-sm font-semibold truncate">{entry.file.name}</p>
           <p className="text-xs text-muted-foreground">
             {(entry.file.size / 1024 / 1024).toFixed(2)} MB
           </p>
         </div>
 
         {entry.status === "idle" && onRemove && (
-          <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0" onClick={onRemove}>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="shrink-0 text-muted-foreground"
+            onClick={onRemove}
+            aria-label={t("uploader.remove")}
+          >
             <X className="w-3.5 h-3.5" />
           </Button>
         )}
         {entry.status === "done" && (
-          <CheckCircle className="w-5 h-5 text-emerald-500 shrink-0" />
+          <CheckCircle className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
         )}
         {entry.status === "error" && (
           <AlertCircle className="w-5 h-5 text-destructive shrink-0" />
@@ -475,7 +547,7 @@ function FileRow({
 
       {(entry.status === "uploading" || entry.status === "processing") && (
         <div className="space-y-1">
-          <Progress value={entry.progress} className="h-1.5" />
+          <Progress value={entry.progress} />
           <p className="text-xs text-muted-foreground flex items-center gap-1.5">
             <Loader2 className="w-3 h-3 animate-spin" />
             {entry.status === "uploading"
@@ -486,7 +558,7 @@ function FileRow({
       )}
 
       {entry.status === "done" && (
-        <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">{t("uploader.status.done")}</p>
+        <p className="text-xs text-emerald-700 dark:text-emerald-400 font-medium">{t("uploader.status.done")}</p>
       )}
 
       {entry.status === "error" && (
