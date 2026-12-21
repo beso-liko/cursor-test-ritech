@@ -21,8 +21,8 @@ export default function NotesMobileBar() {
       onClick={() => setDockOpen(true)}
       className={cn(
         "fixed z-[62] flex items-center gap-3 lg:hidden",
-        "bottom-4 left-4 right-4 rounded-2xl border border-border",
-        "bg-background/95 px-4 py-3 shadow-lg backdrop-blur-sm",
+        "bottom-4 left-4 right-4 rounded-2xl",
+        "bg-card/95 px-4 py-3 shadow-float ring-1 ring-foreground/[0.08] backdrop-blur-sm",
         "transition-transform duration-300 ease-out active:scale-[0.98]",
         "motion-reduce:transition-none"
       )}

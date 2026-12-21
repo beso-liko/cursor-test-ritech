@@ -68,7 +68,7 @@ export default function NoteToolbar({
   const isDrawing = drawMode !== null;
 
   return (
-    <div className="flex items-center gap-0.5 overflow-x-auto border-b border-border px-2 py-1.5">
+    <div className="flex items-center gap-0.5 overflow-x-auto border-b border-foreground/[0.08] px-2 py-1.5">
       <Button
         type="button"
         variant="ghost"

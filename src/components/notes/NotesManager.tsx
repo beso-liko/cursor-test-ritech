@@ -113,10 +113,10 @@ export default function NotesManager() {
                 type="button"
                 onClick={() => setFolderFilter("all")}
                 className={cn(
-                  "shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
+                  "shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors",
                   folderFilter === "all"
                     ? "bg-primary text-primary-foreground"
-                    : "bg-muted text-muted-foreground hover:text-foreground"
+                    : "bg-foreground/[0.05] text-muted-foreground hover:text-foreground"
                 )}
               >
                 {t("notes.folders.all")}
@@ -125,10 +125,10 @@ export default function NotesManager() {
                 type="button"
                 onClick={() => setFolderFilter("unfiled")}
                 className={cn(
-                  "shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
+                  "shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors",
                   folderFilter === "unfiled"
                     ? "bg-primary text-primary-foreground"
-                    : "bg-muted text-muted-foreground hover:text-foreground"
+                    : "bg-foreground/[0.05] text-muted-foreground hover:text-foreground"
                 )}
               >
                 {t("notes.folders.unfiled")}
@@ -139,10 +139,10 @@ export default function NotesManager() {
                   type="button"
                   onClick={() => setFolderFilter(folder.id)}
                   className={cn(
-                    "flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
+                    "flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors",
                     folderFilter === folder.id
                       ? "bg-primary text-primary-foreground"
-                      : "bg-muted text-muted-foreground hover:text-foreground"
+                      : "bg-foreground/[0.05] text-muted-foreground hover:text-foreground"
                   )}
                 >
                   <Folder className="h-3 w-3 shrink-0" />
@@ -162,7 +162,7 @@ export default function NotesManager() {
             </div>
 
             {selectedFolder && (
-              <div className="flex items-center justify-between gap-2 rounded-xl border border-border bg-muted/40 px-3 py-2">
+              <div className="flex items-center justify-between gap-2 rounded-2xl bg-foreground/[0.04] px-3 py-2">
                 <div className="min-w-0 flex items-center gap-2">
                   <Folder className="h-4 w-4 shrink-0 text-amber-500" />
                   <span className="truncate text-sm font-medium">{selectedFolder.name}</span>
@@ -214,7 +214,7 @@ export default function NotesManager() {
               {filteredNotes.map((note) => (
                 <div
                   key={note.id}
-                  className="flex items-center gap-2 rounded-xl border border-border p-3"
+                  className="flex items-center gap-2 rounded-xl border border-border bg-card p-3"
                 >
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{note.title}</p>

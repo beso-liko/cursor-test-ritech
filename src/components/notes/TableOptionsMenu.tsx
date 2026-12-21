@@ -61,7 +61,7 @@ export default function TableOptionsMenu({
       ref={menuRef}
       role="menu"
       className={cn(
-        "fixed z-[70] w-44 overflow-hidden rounded-xl border border-border bg-popover shadow-lg",
+        "fixed z-[70] w-44 overflow-hidden rounded-2xl bg-popover p-1 shadow-float ring-1 ring-foreground/[0.08]",
         "animate-in fade-in-0 zoom-in-95 duration-100"
       )}
       style={{ top, left }}

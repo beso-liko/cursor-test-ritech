@@ -123,7 +123,7 @@ export default function NotePanel({ noteId, isActive }: NotePanelProps) {
           value={note.title}
           onChange={(e) => scheduleSave({ title: e.target.value })}
           onFocus={() => setFocusedNoteId(noteId)}
-          className="h-8 flex-1 border-none bg-transparent px-0 text-sm font-medium shadow-none focus-visible:ring-0"
+          className="h-8 flex-1 border-none bg-transparent px-0 font-heading text-sm font-semibold tracking-[-0.02em] shadow-none focus-visible:ring-0"
           placeholder={t("notes.untitled")}
         />
         <span className="shrink-0 text-[10px] text-muted-foreground">

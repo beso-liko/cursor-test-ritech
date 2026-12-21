@@ -26,10 +26,10 @@ function NoteTabs() {
             type="button"
             onClick={() => setFocusedNoteId(id)}
             className={cn(
-              "max-w-[7rem] shrink-0 truncate rounded-lg px-2.5 py-1 text-xs font-medium transition-colors",
+              "max-w-[7rem] shrink-0 truncate rounded-full px-2.5 py-1 text-xs font-semibold transition-colors",
               active
                 ? "bg-primary text-primary-foreground"
-                : "bg-muted text-muted-foreground hover:text-foreground"
+                : "bg-foreground/[0.05] text-muted-foreground hover:text-foreground"
             )}
           >
             {title}
@@ -89,8 +89,8 @@ function MobileNotesPanel({
         aria-hidden={!open}
         aria-label={t("notes.dock.title")}
       >
-        <div className="flex items-center justify-between border-b border-border px-4 py-3">
-          <p className="text-sm font-semibold">{t("notes.dock.title")}</p>
+        <div className="flex items-center justify-between border-b border-foreground/[0.08] px-4 py-3">
+          <p className="font-heading text-sm font-semibold tracking-[-0.02em]">{t("notes.dock.title")}</p>
           <div className="flex items-center gap-1">
             <Button
               type="button"
@@ -151,14 +151,15 @@ export default function NotesDock() {
   return (
     <>
       {/* Desktop dock */}
-      <aside
+      <div
         className={cn(
-          "fixed inset-y-0 right-0 z-[63] hidden w-80 flex-col border-l border-border bg-background shadow-xl lg:flex xl:w-96",
+          "fixed inset-y-0 right-0 z-[63] hidden w-80 flex-col border-l border-foreground/[0.08] bg-background shadow-float lg:flex xl:w-96",
           !isDockOpen && "lg:hidden"
         )}
+        aria-label={t("notes.dock.title")}
       >
-        <div className="flex items-center justify-between border-b border-border px-4 py-3">
-          <p className="text-sm font-semibold">{t("notes.dock.title")}</p>
+        <div className="flex items-center justify-between border-b border-foreground/[0.08] px-4 py-3">
+          <p className="font-heading text-sm font-semibold tracking-[-0.02em]">{t("notes.dock.title")}</p>
           <Button
             type="button"
             variant="ghost"
@@ -172,7 +173,7 @@ export default function NotesDock() {
         <div className="flex min-h-0 flex-1 flex-col">
           <DockContent />
         </div>
-      </aside>
+      </div>
 
       {/* Mobile — stays mounted when minimized so editors keep their state */}
       <MobileNotesPanel

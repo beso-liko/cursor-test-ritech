@@ -95,12 +95,12 @@ export default function NotesBubble() {
       )}
     >
       {maxNotesToast && (
-        <div className="absolute right-0 bottom-full mb-2 w-48 rounded-lg border border-border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md">
+        <div className="absolute right-0 bottom-full mb-2 w-52 rounded-2xl bg-popover px-3 py-2 text-xs text-popover-foreground shadow-float ring-1 ring-foreground/[0.08]">
           {t("notes.maxOpen")}
         </div>
       )}
       {open && (
-        <div className="absolute right-0 top-full mt-2 w-44 overflow-hidden rounded-xl border border-border bg-popover shadow-lg">
+        <div className="absolute right-0 top-full mt-2 w-48 overflow-hidden rounded-2xl bg-popover p-1.5 shadow-float ring-1 ring-foreground/[0.08]">
           {menuItems
             .filter((item) => !item.hidden)
             .map(({ icon: Icon, label, action, disabled }) => (
@@ -110,11 +110,11 @@ export default function NotesBubble() {
               disabled={disabled}
               onClick={action}
               className={cn(
-                "flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm transition-colors hover:bg-accent",
-                disabled && "cursor-not-allowed opacity-50"
+                "flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors hover:bg-muted",
+                disabled && "cursor-not-allowed opacity-45"
               )}
             >
-              <Icon className="h-4 w-4 shrink-0 text-primary" />
+              <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
               <span>{label}</span>
             </button>
           ))}
@@ -123,7 +123,7 @@ export default function NotesBubble() {
       <Button
         type="button"
         size="icon"
-        className="relative h-10 w-10 rounded-full shadow-lg"
+        className="relative shadow-raise"
         onClick={() => {
           if (hasMinimizedNotes && !open) {
             setDockOpen(true);
