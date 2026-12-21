@@ -67,7 +67,20 @@ export default function NoteMoveMenu({
   const left = anchorRect
     ? Math.min(Math.max(8, anchorRect.right - menuWidth), window.innerWidth - menuWidth - 8)
     : 0;
-  const top = anchorRect ? anchorRect.bottom + 6 : 0;
+  const estimatedHeight = Math.min(
+    320,
+    16 + (folders.length > 0 ? 28 + folders.length * 40 : 0) + (currentFolderId ? 40 : 0)
+  );
+  const spaceBelow = anchorRect ? window.innerHeight - anchorRect.bottom - 8 : 0;
+  const openUpward = Boolean(anchorRect && spaceBelow < estimatedHeight && anchorRect.top > spaceBelow);
+  const top = anchorRect
+    ? openUpward
+      ? Math.max(8, anchorRect.top - estimatedHeight - 6)
+      : anchorRect.bottom + 6
+    : 0;
+  const maxHeight = anchorRect
+    ? Math.max(160, openUpward ? anchorRect.top - 16 : window.innerHeight - top - 8)
+    : 320;
 
   if (!hasActions) return null;
 
@@ -94,10 +107,10 @@ export default function NoteMoveMenu({
             ref={menuRef}
             role="menu"
             className={cn(
-              "fixed z-[100] overflow-hidden rounded-2xl bg-popover p-1 shadow-float ring-1 ring-foreground/[0.08]",
+              "fixed z-[100] overflow-y-auto rounded-2xl bg-popover p-1 shadow-float ring-1 ring-foreground/[0.08]",
               "animate-in fade-in-0 zoom-in-95 duration-100"
             )}
-            style={{ top, left, width: menuWidth }}
+            style={{ top, left, width: menuWidth, maxHeight }}
           >
             {folders.length > 0 && (
               <>
