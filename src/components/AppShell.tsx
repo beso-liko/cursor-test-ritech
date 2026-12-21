@@ -16,10 +16,16 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const { t } = useLanguage();
   const pathname = usePathname();
+  const [drawerPath, setDrawerPath] = useState(pathname);
   const notes = useNotesOptional();
   const dockOpen = notes?.isDockOpen && (notes.openNoteIds.length ?? 0) > 0;
   const notesMinimized =
     (notes?.openNoteIds.length ?? 0) > 0 && !notes?.isDockOpen;
+
+  if (pathname !== drawerPath) {
+    setDrawerPath(pathname);
+    setOpen(false);
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -29,10 +35,6 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
-
-  useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
 
   return (
     <div className="flex min-h-dvh">
