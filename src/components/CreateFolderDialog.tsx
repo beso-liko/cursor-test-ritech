@@ -11,7 +11,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Loader2 } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
 
 interface CreateFolderDialogProps {
@@ -68,8 +67,8 @@ export default function CreateFolderDialog({
             <DialogTitle>{title}</DialogTitle>
           </DialogHeader>
 
-          <div className="py-4">
-            <Label htmlFor="folder-name" className="text-sm font-medium mb-1.5 block">
+          <div className="pt-5 pb-6">
+            <Label htmlFor="folder-name" className="text-sm font-semibold mb-2 block">
               {t("folder.dialog.name.label")}
             </Label>
             <Input
@@ -92,8 +91,7 @@ export default function CreateFolderDialog({
             >
               {t("folder.dialog.cancel")}
             </Button>
-            <Button type="submit" disabled={!name.trim() || loading}>
-              {loading && <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" />}
+            <Button type="submit" disabled={!name.trim()} loading={loading}>
               {submitLabel}
             </Button>
           </DialogFooter>

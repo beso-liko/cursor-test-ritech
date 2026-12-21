@@ -169,13 +169,13 @@ test.describe.serial("documents page", () => {
     }
 
     await page.goto("/documents");
-    page.once("dialog", (dialog) => dialog.accept());
 
     const unfiledCard = page.locator(".group").filter({ hasText: searchableFile });
     await expect(unfiledCard).toBeVisible();
     await unfiledCard.hover();
     await unfiledCard.getByRole("button").first().click();
     await page.getByRole("menuitem", { name: "Delete" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
 
     await expect(unfiledCard).not.toBeVisible();
   });

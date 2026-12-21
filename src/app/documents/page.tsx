@@ -1,14 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Upload, FileText, Search, Loader2, FolderPlus, Folder } from "lucide-react";
+import { Upload, FileText, Search, FolderPlus } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import AppShell from "@/components/AppShell";
 import DocumentCard from "@/components/DocumentCard";
 import FolderCard from "@/components/FolderCard";
 import CreateFolderDialog from "@/components/CreateFolderDialog";
+import ConfirmDialog from "@/components/ConfirmDialog";
+import PageHeader from "@/components/PageHeader";
+import EmptyState from "@/components/EmptyState";
 import type { Document, DocumentGroup } from "@/lib/supabase/types";
 import { useLanguage } from "@/components/LanguageProvider";
 
@@ -18,6 +22,7 @@ export default function DocumentsPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [createFolderOpen, setCreateFolderOpen] = useState(false);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const { t } = useLanguage();
 
   const fetchAll = async () => {
@@ -67,8 +72,11 @@ export default function DocumentsPage() {
       : t("folder.count.other", { n: folders.length });
 
   // --- Handlers ---
-  const handleDelete = async (id: string) => {
-    if (!confirm(t("documents.delete.confirm"))) return;
+  const handleDelete = (id: string) => setPendingDeleteId(id);
+
+  const confirmDelete = async () => {
+    const id = pendingDeleteId;
+    if (!id) return;
     setDocuments((docs) => docs.filter((d) => d.id !== id));
     await fetch(`/api/documents/${id}`, { method: "DELETE" });
   };
@@ -115,96 +123,99 @@ export default function DocumentsPage() {
   return (
     <AppShell>
       <div className="px-4 py-6 md:px-8 md:py-8 max-w-5xl">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h1 className="text-2xl font-bold text-foreground">
-              {t("documents.title")}
-            </h1>
-            <p className="text-sm text-muted-foreground mt-0.5">
-              {folders.length > 0
+        <PageHeader
+          title={t("documents.title")}
+          description={
+            loading
+              ? "\u00a0"
+              : folders.length > 0
                 ? `${folderCountLabel} · ${docCountLabel}`
-                : docCountLabel}
-            </p>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <Button
-              variant="outline"
-              className="gap-2"
-              onClick={() => setCreateFolderOpen(true)}
-            >
-              <FolderPlus className="w-4 h-4" />
-              <span className="hidden sm:inline">{t("folder.new")}</span>
-            </Button>
-            <Button nativeButton={false} render={<Link href="/upload" />} className="gap-2">
-              <Upload className="w-4 h-4" />
-              <span className="hidden sm:inline">{t("documents.upload")}</span>
-            </Button>
-          </div>
-        </div>
+                : docCountLabel
+          }
+          actions={
+            <>
+              <Button
+                variant="outline"
+                onClick={() => setCreateFolderOpen(true)}
+                aria-label={t("folder.new")}
+              >
+                <FolderPlus className="w-4 h-4" />
+                <span className="hidden sm:inline">{t("folder.new")}</span>
+              </Button>
+              <Button
+                nativeButton={false}
+                render={<Link href="/upload" />}
+                aria-label={t("documents.upload")}
+              >
+                <Upload className="w-4 h-4" />
+                <span className="hidden sm:inline">{t("documents.upload")}</span>
+              </Button>
+            </>
+          }
+        />
 
-        {/* Search */}
-        {!isEmpty && (
-          <div className="relative mb-6">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+        {!isEmpty && !loading && (
+          <div className="relative mb-8 max-w-md">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
             <Input
+              type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t("folder.search")}
-              className="pl-9"
+              aria-label={t("folder.search")}
+              className="pl-10 rounded-full h-11"
             />
           </div>
         )}
 
-        {/* Loading */}
         {loading ? (
-          <div className="flex items-center justify-center py-20">
-            <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
+          <div className="space-y-3" aria-busy="true">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-10">
+              {[0, 1, 2].map((i) => (
+                <Skeleton key={i} className="h-[8.75rem] rounded-2xl" />
+              ))}
+            </div>
+            {[0, 1, 2, 3].map((i) => (
+              <Skeleton key={i} className="h-16 rounded-2xl" />
+            ))}
           </div>
         ) : isEmpty ? (
-          /* Empty state */
-          <div className="border-2 border-dashed border-border rounded-2xl p-12 flex flex-col items-center justify-center text-center">
-            <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-4">
-              <FileText className="w-7 h-7 text-primary" />
-            </div>
-            <h3 className="font-semibold text-foreground">
-              {t("documents.empty.title")}
-            </h3>
-            <p className="text-sm text-muted-foreground mt-1 max-w-xs">
-              {t("documents.empty.desc")}
-            </p>
-            <div className="flex gap-2 mt-4">
-              <Button
-                variant="outline"
-                className="gap-2"
-                onClick={() => setCreateFolderOpen(true)}
-              >
-                <FolderPlus className="w-4 h-4" />
-                {t("folder.new")}
-              </Button>
-              <Button nativeButton={false} render={<Link href="/upload" />} className="gap-2">
-                <Upload className="w-4 h-4" />
-                {t("documents.empty.cta")}
-              </Button>
-            </div>
-
+          <div className="surface">
+            <EmptyState
+              icon={FileText}
+              title={t("documents.empty.title")}
+              description={t("documents.empty.desc")}
+              actions={
+                <>
+                  <Button variant="outline" onClick={() => setCreateFolderOpen(true)}>
+                    <FolderPlus className="w-4 h-4" />
+                    {t("folder.new")}
+                  </Button>
+                  <Button nativeButton={false} render={<Link href="/upload" />}>
+                    <Upload className="w-4 h-4" />
+                    {t("documents.empty.cta")}
+                  </Button>
+                </>
+              }
+            />
           </div>
         ) : !hasResults ? (
-          <p className="text-center text-muted-foreground py-12 text-sm">
+          <p className="text-center text-muted-foreground py-16 text-sm">
             {t("documents.noMatch", { search })}
           </p>
         ) : (
-          <div className="space-y-8">
-            {/* Folders section */}
+          <div className="space-y-10">
             {filteredFolders.length > 0 && (
               <section>
-                <div className="flex items-center gap-2 mb-3">
-                  <Folder className="w-4 h-4 text-muted-foreground" />
-                  <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
+                <div className="flex items-baseline justify-between mb-4">
+                  <h2 className="text-eyebrow text-muted-foreground">
                     {t("folder.section.folders")}
                   </h2>
+                  <span className="text-xs text-muted-foreground tabular-nums">
+                    {filteredFolders.length}
+                  </span>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   {filteredFolders.map((folder) => (
                     <FolderCard
                       key={folder.id}
@@ -218,16 +229,17 @@ export default function DocumentsPage() {
               </section>
             )}
 
-            {/* Unfiled documents section */}
             {filteredUnfiled.length > 0 && (
               <section>
-                <div className="flex items-center gap-2 mb-3">
-                  <FileText className="w-4 h-4 text-muted-foreground" />
-                  <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
+                <div className="flex items-baseline justify-between mb-4">
+                  <h2 className="text-eyebrow text-muted-foreground">
                     {folders.length > 0 ? t("folder.section.unfiled") : t("folder.section.all")}
                   </h2>
+                  <span className="text-xs text-muted-foreground tabular-nums">
+                    {filteredUnfiled.length}
+                  </span>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div className="space-y-2">
                   {filteredUnfiled.map((doc) => (
                     <DocumentCard
                       key={doc.id}
@@ -244,13 +256,23 @@ export default function DocumentsPage() {
         )}
       </div>
 
-      {/* Create folder dialog */}
       <CreateFolderDialog
         open={createFolderOpen}
         onOpenChange={setCreateFolderOpen}
         title={t("folder.dialog.new.title")}
         submitLabel={t("folder.dialog.new.submit")}
         onSubmit={handleCreateFolder}
+      />
+
+      <ConfirmDialog
+        open={pendingDeleteId !== null}
+        onOpenChange={(open) => !open && setPendingDeleteId(null)}
+        title={t("documents.delete.title")}
+        description={t("documents.delete.confirm")}
+        cancelLabel={t("common.cancel")}
+        confirmLabel={t("common.delete")}
+        pendingLabel={t("common.deleting")}
+        onConfirm={confirmDelete}
       />
     </AppShell>
   );
