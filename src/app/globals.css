@@ -10,7 +10,8 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-heading: var(--font-display), var(--font-sans);
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -73,7 +74,7 @@
   --chart-3: oklch(0.70 0.15 145);
   --chart-4: oklch(0.62 0.19 210);
   --chart-5: oklch(0.65 0.2 20);
-  --radius: 0.625rem;
+  --radius: 0.75rem;
   --sidebar: oklch(0.96 0.018 78);
   --sidebar-foreground: oklch(0.20 0.025 50);
   --sidebar-primary: oklch(0.63 0.20 42);
@@ -158,9 +159,110 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-feature-settings: "ss01", "cv11";
   }
   html {
     @apply font-sans;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--primary) 28%, transparent);
+  }
+  :focus-visible {
+    outline-offset: 2px;
+  }
+}
+
+/* ── Type scale ─────────────────────────────────────────────── */
+
+@utility text-display {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: clamp(2rem, 1.5rem + 2.2vw, 3rem);
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+}
+
+@utility text-title {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: clamp(1.625rem, 1.35rem + 1.1vw, 2.125rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+
+@utility text-heading {
+  font-family: var(--font-heading);
+  font-weight: 650;
+  font-size: 1.1875rem;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+@utility text-eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+@utility text-numeral {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* The brand "highlighter": a low marker stroke behind a word, used once per view. */
+@utility marker {
+  background-image: linear-gradient(
+    transparent 60%,
+    color-mix(in oklch, var(--primary) 32%, transparent) 60%,
+    color-mix(in oklch, var(--primary) 32%, transparent) 92%,
+    transparent 92%
+  );
+  padding-inline: 0.06em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+@utility shadow-raise {
+  box-shadow: var(--shadow-raise);
+}
+
+@utility shadow-float {
+  box-shadow: var(--shadow-float);
+}
+
+@utility surface {
+  background-color: var(--card);
+  border: 1px solid color-mix(in oklch, var(--border) 85%, transparent);
+  border-radius: calc(var(--radius) * 1.6);
+}
+
+/* Depth tokens (non-colour; kept apart from the brand palette blocks above) */
+:root {
+  --shadow-raise: 0 1px 2px 0 oklch(0.2 0.03 50 / 6%), 0 2px 8px -2px oklch(0.2 0.03 50 / 8%);
+  --shadow-float: 0 12px 32px -8px oklch(0.2 0.03 50 / 18%), 0 2px 6px 0 oklch(0.2 0.03 50 / 6%);
+}
+
+.dark {
+  --shadow-raise: 0 1px 2px 0 oklch(0 0 0 / 40%);
+  --shadow-float: 0 16px 40px -8px oklch(0 0 0 / 70%), 0 0 0 1px oklch(1 0 0 / 10%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 

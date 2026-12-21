@@ -58,6 +58,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   const setLocale = useCallback((next: Locale) => {
     setLocaleState(next);
+    document.documentElement.lang = next;
     localStorage.setItem("lang", next);
     document.cookie = `lang=${next}; path=/; max-age=31536000; SameSite=Lax`;
   }, []);
