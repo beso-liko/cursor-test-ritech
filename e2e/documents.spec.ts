@@ -144,13 +144,15 @@ test.describe.serial("documents page", () => {
       await chooseWholeDocumentGeneration(page);
     }
 
-    page.once("dialog", (dialog) => dialog.accept());
-
     const fileRow = page
       .locator(".group.flex.items-center")
       .filter({ has: page.getByText(searchableFile, { exact: true }) });
     await fileRow.locator("button").last().click();
     await page.getByRole("menuitem", { name: "Remove from folder" }).click();
+    await page
+      .getByRole("alertdialog")
+      .getByRole("button", { name: "Remove from folder" })
+      .click();
 
     await expect(page.getByText(searchableFile)).not.toBeVisible();
     await page.goto("/documents");

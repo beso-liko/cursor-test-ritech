@@ -1,12 +1,12 @@
 "use client";
 
-import { Loader2, Sparkles, BookOpen, List, Tag, RefreshCw } from "lucide-react";
+import { Loader2, BookOpen, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLanguage } from "@/components/LanguageProvider";
 import type { Summary } from "@/lib/supabase/types";
 import SelectableContent from "@/components/notes/SelectableContent";
+import EmptyState from "@/components/EmptyState";
 
 interface ParsedSummary {
   summary: string;
@@ -54,102 +54,86 @@ export default function SummaryPanel({
 
   if (!summary) {
     return (
-      <div className="flex flex-col items-center justify-center py-16 text-center space-y-4">
-        <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center">
-          <BookOpen className="w-7 h-7 text-primary" />
-        </div>
-        <div>
-          <h3 className="font-semibold text-foreground">
-            {t("summary.empty.title")}
-          </h3>
-          <p className="text-sm text-muted-foreground mt-1 max-w-xs">
-            {t("summary.empty.desc")}
-          </p>
-        </div>
-        {timedOut && (
-          <Button onClick={onRegenerate} variant="outline" className="gap-2">
-            <RefreshCw className="w-4 h-4" />
-            {t("summary.generate")}
-          </Button>
-        )}
-      </div>
+      <EmptyState
+        icon={BookOpen}
+        title={t("summary.empty.title")}
+        description={t("summary.empty.desc")}
+        actions={
+          timedOut ? (
+            <Button onClick={onRegenerate} variant="outline">
+              <RefreshCw className="w-4 h-4" />
+              {t("summary.generate")}
+            </Button>
+          ) : undefined
+        }
+      />
     );
   }
 
   const parsed = parseSummaryContent(summary.content);
+  const hasRail = parsed.keyPoints.length > 0 || parsed.topics.length > 0;
 
   return (
-    <SelectableContent className="space-y-6">
-      {/* Summary text */}
-      <div className="space-y-2">
-        <div className="flex items-center gap-2">
-          <BookOpen className="w-4 h-4 text-primary" />
-          <h3 className="font-semibold text-sm text-foreground">
-            {t("summary.title")}
-          </h3>
-        </div>
-        <p className="text-sm text-foreground leading-relaxed bg-muted/60 rounded-xl p-4">
-          {parsed.summary}
-        </p>
-      </div>
-
-      {/* Key points */}
-      {parsed.keyPoints.length > 0 && (
-        <div className="space-y-2">
-          <div className="flex items-center gap-2">
-            <List className="w-4 h-4 text-primary" />
-            <h3 className="font-semibold text-sm text-foreground">
-              {t("summary.keyPoints")}
-            </h3>
-          </div>
-          <ul className="space-y-2">
-            {parsed.keyPoints.map((point, i) => (
-              <li key={i} className="flex items-start gap-2.5 text-sm">
-                <span className="mt-0.5 w-5 h-5 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center shrink-0">
-                  {i + 1}
-                </span>
-                <span className="text-foreground">{point}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {/* Topics */}
-      {parsed.topics.length > 0 && (
-        <div className="space-y-2">
-          <div className="flex items-center gap-2">
-            <Tag className="w-4 h-4 text-primary" />
-            <h3 className="font-semibold text-sm text-foreground">
-              {t("summary.topics")}
-            </h3>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {parsed.topics.map((topic) => (
-              <Badge key={topic} variant="secondary" className="text-xs">
-                {topic}
-              </Badge>
-            ))}
+    <SelectableContent>
+      <div className={hasRail ? "grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10" : undefined}>
+        <div className={hasRail ? "lg:col-span-8 min-w-0" : "max-w-2xl"}>
+          <h3 className="text-heading text-foreground mb-4">{t("summary.title")}</h3>
+          <p className="text-[1.0625rem] text-foreground leading-[1.75] whitespace-pre-wrap">
+            {parsed.summary}
+          </p>
+          <div className="mt-8 pt-4 border-t border-foreground/[0.08]">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-muted-foreground -ml-2"
+              onClick={onRegenerate}
+              disabled={isLoading}
+              loading={isLoading}
+            >
+              {t("summary.generate")}
+            </Button>
           </div>
         </div>
-      )}
 
-      {/* Regenerate */}
-      <div className="pt-2 border-t border-border/40">
-        <Button
-          variant="ghost"
-          size="sm"
-          className="gap-1.5 text-muted-foreground text-xs"
-          onClick={onRegenerate}
-          disabled={isLoading}
-        >
-          {isLoading ? (
-            <Loader2 className="w-3 h-3 animate-spin" />
-          ) : (
-            <Sparkles className="w-3 h-3" />
-          )}
-          {t("summary.generate")}
-        </Button>
+        {hasRail && (
+          <div className="lg:col-span-4 space-y-8">
+            {parsed.keyPoints.length > 0 && (
+              <section>
+                <h3 className="text-eyebrow text-muted-foreground mb-4">
+                  {t("summary.keyPoints")}
+                </h3>
+                <ol className="space-y-3">
+                  {parsed.keyPoints.map((point, i) => (
+                    <li key={i} className="flex items-start gap-3 text-sm leading-relaxed">
+                      <span className="text-numeral text-xs text-primary w-5 shrink-0 pt-0.5">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      <span className="text-foreground">{point}</span>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
+
+            {parsed.topics.length > 0 && (
+              <section>
+                <h3 className="text-eyebrow text-muted-foreground mb-3">
+                  {t("summary.topics")}
+                </h3>
+                <ul className="flex flex-wrap gap-2">
+                  {parsed.topics.map((topic) => (
+                    <li
+                      key={topic}
+                      className="rounded-full bg-foreground/[0.05] px-3 py-1 text-xs font-semibold text-foreground"
+                    >
+                      {topic}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </div>
+        )}
       </div>
     </SelectableContent>
   );

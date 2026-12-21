@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Loader2, Sparkles, Target } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -129,7 +128,7 @@ export default function GenerationFocusDialog({
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-3 py-4">
+          <div className="space-y-3 py-5">
             <button
               type="button"
               onClick={() => {
@@ -137,39 +136,25 @@ export default function GenerationFocusDialog({
                 setError(null);
               }}
               className={cn(
-                "w-full rounded-xl border p-4 text-left transition-colors",
+                "w-full rounded-2xl p-4 text-left transition-colors ring-1",
                 mode === "general"
-                  ? "border-primary bg-primary/5"
-                  : "border-border/60 hover:border-border"
+                  ? "bg-primary/[0.06] ring-primary/40"
+                  : "ring-foreground/[0.08] hover:ring-foreground/20"
               )}
             >
-              <div className="flex items-start gap-3">
-                <div
-                  className={cn(
-                    "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
-                    mode === "general"
-                      ? "bg-primary/10 text-primary"
-                      : "bg-muted text-muted-foreground"
-                  )}
-                >
-                  <Sparkles className="h-4 w-4" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-sm font-medium text-foreground">
-                    {isGroup
-                      ? t("generateFocus.option.generalGroup")
-                      : t("generateFocus.option.general")}
-                  </p>
-                </div>
-              </div>
+              <p className="text-sm font-semibold text-foreground">
+                {isGroup
+                  ? t("generateFocus.option.generalGroup")
+                  : t("generateFocus.option.general")}
+              </p>
             </button>
 
             <div
               className={cn(
-                "rounded-xl border p-4 transition-colors",
+                "rounded-2xl p-4 transition-colors ring-1",
                 mode === "focused"
-                  ? "border-primary bg-primary/5"
-                  : "border-border/60"
+                  ? "bg-primary/[0.06] ring-primary/40"
+                  : "ring-foreground/[0.08]"
               )}
             >
               <button
@@ -178,25 +163,15 @@ export default function GenerationFocusDialog({
                   setMode("focused");
                   setError(null);
                 }}
-                className="flex w-full items-start gap-3 text-left"
+                className="w-full text-left"
               >
-                <div
-                  className={cn(
-                    "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
-                    mode === "focused"
-                      ? "bg-primary/10 text-primary"
-                      : "bg-muted text-muted-foreground"
-                  )}
-                >
-                  <Target className="h-4 w-4" />
-                </div>
-                <p className="text-sm font-medium text-foreground">
+                <p className="text-sm font-semibold text-foreground">
                   {t("generateFocus.option.focused")}
                 </p>
               </button>
 
               {mode === "focused" && (
-                <div className="mt-3 pl-11">
+                <div className="mt-3">
                   <Label htmlFor="generation-focus" className="sr-only">
                     {t("generateFocus.option.focused")}
                   </Label>
@@ -224,18 +199,13 @@ export default function GenerationFocusDialog({
           </div>
 
           <DialogFooter className="gap-2 sm:gap-0">
-            <Button type="submit" disabled={submitDisabled} className="gap-2 w-full sm:w-auto">
-              {validating ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>{t("generateFocus.validating")}</span>
-                </>
-              ) : (
-                <>
-                  <Sparkles className="h-4 w-4" />
-                  <span>{t("generateFocus.submit")}</span>
-                </>
-              )}
+            <Button
+              type="submit"
+              disabled={submitDisabled && !validating}
+              loading={validating}
+              className="w-full sm:w-auto"
+            >
+              {validating ? t("generateFocus.validating") : t("generateFocus.submit")}
             </Button>
           </DialogFooter>
         </form>

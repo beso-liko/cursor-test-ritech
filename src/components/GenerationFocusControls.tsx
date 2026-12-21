@@ -1,7 +1,5 @@
 "use client";
 
-import { Sparkles, Target } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import GenerationFocusDialog from "@/components/GenerationFocusDialog";
 import { useLanguage } from "@/components/LanguageProvider";
@@ -47,43 +45,34 @@ export default function GenerationFocusControls({
   return (
     <>
       {showChoosePrompt && (
-        <div className="rounded-xl border border-border/60 bg-muted/30 p-4 mb-6 flex flex-col sm:flex-row sm:items-center gap-3">
-          <p className="text-sm text-muted-foreground flex-1">
+        <div className="rounded-2xl bg-card px-4 py-4 mb-6 ring-1 ring-foreground/[0.08] flex flex-col sm:flex-row sm:items-center gap-3">
+          <p className="text-sm text-muted-foreground flex-1 leading-relaxed">
             {t("generateFocus.choosePrompt")}
           </p>
           <Button
             type="button"
             size="sm"
-            className="gap-2 shrink-0 w-full sm:w-auto"
+            className="shrink-0 w-full sm:w-auto"
             onClick={() => setFocusDialogOpen(true)}
           >
-            <Sparkles className="w-4 h-4" />
-            <span>{t("generateFocus.submit")}</span>
+            {t("generateFocus.submit")}
           </Button>
         </div>
       )}
 
       {hasAnyContent && (
-        <div className="rounded-xl border border-border/60 bg-card p-3 mb-6 flex flex-col sm:flex-row sm:items-center gap-3">
-          <div className="flex items-center gap-2 min-w-0 flex-1">
-            {activeMode === "focused" ? (
-              <Target className="w-4 h-4 shrink-0 text-primary" />
-            ) : (
-              <Sparkles className="w-4 h-4 shrink-0 text-primary" />
-            )}
-            <Badge variant="secondary" className="text-xs truncate max-w-full">
-              {currentLabel}
-            </Badge>
-          </div>
+        <div className="mb-6 flex flex-col sm:flex-row sm:items-center gap-3">
+          <p className="text-sm font-semibold text-foreground min-w-0 flex-1 truncate">
+            {currentLabel}
+          </p>
           <Button
             type="button"
             variant="outline"
             size="sm"
-            className="gap-2 shrink-0 w-full sm:w-auto"
+            className="shrink-0 w-full sm:w-auto"
             onClick={openChangeFocusDialog}
           >
-            <span className="hidden sm:inline">{t("generateFocus.changeButton")}</span>
-            <span className="sm:hidden">{t("generateFocus.changeButton")}</span>
+            {t("generateFocus.changeButton")}
           </Button>
         </div>
       )}

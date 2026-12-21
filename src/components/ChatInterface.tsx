@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useChat, type Message } from "ai/react";
-import { Send, Loader2, Bot, User, MessageSquare, RotateCcw } from "lucide-react";
+import { Send, Loader2, Bot, User, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -275,19 +275,16 @@ export default function ChatInterface({
       {/* Messages */}
       <ScrollArea className="flex-1 min-h-0 pr-4">
         {visibleMessages.length === 0 && !isLoading ? (
-          <div className="flex flex-col items-center justify-center h-full py-16 text-center space-y-3">
-            <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center">
-              <MessageSquare className="w-7 h-7 text-primary" />
-            </div>
+            <div className="flex flex-col items-center justify-center h-full py-12 text-center space-y-3">
             <div>
-              <h3 className="font-semibold text-foreground">
+              <h3 className="text-heading text-foreground">
                 {t("chat.title")}
               </h3>
-              <p className="text-sm text-muted-foreground mt-1 max-w-xs">
+              <p className="text-sm text-muted-foreground mt-2 max-w-xs leading-relaxed">
                 {t("chat.desc")}
               </p>
               {generationFocus && (
-                <p className="text-xs text-muted-foreground mt-2 max-w-sm rounded-lg border border-border/60 bg-muted/30 px-3 py-2">
+                <p className="text-xs text-muted-foreground mt-3 max-w-sm rounded-2xl bg-foreground/[0.04] px-3 py-2">
                   {t("chat.focusNote", { focus: generationFocus })}
                 </p>
               )}
@@ -296,13 +293,14 @@ export default function ChatInterface({
               {suggestions.map((suggestion) => (
                 <button
                   key={suggestion}
+                  type="button"
                   disabled={atLimit}
                   onClick={() => {
                     handleInputChange({
                       target: { value: suggestion },
                     } as React.ChangeEvent<HTMLTextAreaElement>);
                   }}
-                  className="text-xs border border-border rounded-full px-3 py-1.5 text-muted-foreground hover:border-primary/40 hover:text-primary transition-colors disabled:opacity-50 disabled:pointer-events-none"
+                  className="text-xs font-semibold rounded-full px-3 py-1.5 text-muted-foreground ring-1 ring-foreground/[0.08] hover:text-primary hover:ring-primary/40 transition-colors disabled:opacity-50 disabled:pointer-events-none"
                 >
                   {suggestion}
                 </button>
@@ -328,10 +326,10 @@ export default function ChatInterface({
                   )}
                   <div
                     className={cn(
-                      "max-w-[80%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed",
+                      "max-w-[85%] sm:max-w-[80%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed",
                       msg.role === "user"
-                        ? "bg-primary text-primary-foreground rounded-br-sm"
-                        : "bg-accent text-foreground rounded-bl-sm"
+                        ? "bg-primary text-primary-foreground rounded-br-md"
+                        : "bg-foreground/[0.05] text-foreground rounded-bl-md"
                     )}
                   >
                     {msg.role === "assistant" ? (
@@ -388,7 +386,7 @@ export default function ChatInterface({
       </ScrollArea>
 
       {/* Input */}
-      <div className="border-t border-border pt-4 mt-2">
+      <div className="pt-4 mt-2">
         {limitError && (
           <p className="mb-2 text-xs text-destructive">{limitError}</p>
         )}
@@ -409,14 +407,14 @@ export default function ChatInterface({
             setLimitError(null);
             handleSubmit(e);
           }}
-          className="flex gap-2 items-end"
+          className="flex gap-2 items-end rounded-2xl bg-background/60 p-1.5 ring-1 ring-foreground/[0.08]"
         >
           <Textarea
             value={input}
             onChange={handleInputChange}
             onKeyDown={onKeyDown}
             placeholder={t("chat.placeholder")}
-            className="resize-none min-h-[44px] max-h-32 text-sm"
+            className="resize-none min-h-[44px] max-h-32 text-sm border-0 bg-transparent shadow-none focus-visible:ring-0"
             rows={1}
             disabled={atLimit}
           />
@@ -424,7 +422,8 @@ export default function ChatInterface({
             type="submit"
             size="icon"
             disabled={!input.trim() || isLoading || atLimit}
-            className="h-11 w-11 shrink-0"
+            className="shrink-0"
+            aria-label={t("chat.send")}
           >
             {isLoading ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -433,10 +432,10 @@ export default function ChatInterface({
             )}
           </Button>
         </form>
-        <div className="mt-1.5 flex flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-2 flex flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-muted-foreground">{t("chat.hint")}</p>
           {usage && !usage.unlimited && usage.limit != null && (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-muted-foreground tabular-nums">
               {t("chat.usage.limited", {
                 used: usage.used,
                 limit: usage.limit,
